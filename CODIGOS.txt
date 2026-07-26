@@ -1,0 +1,68 @@
+#include "Conexion.h"
+#include <iostream>
+
+using namespace std;
+
+void Conexion::mostrarEmpleados()
+{
+    SQLHSTMT hStmt;
+
+    SQLAllocHandle(SQL_HANDLE_STMT, hDbc, &hStmt);
+
+    SQLCHAR consulta[] =
+        "SELECT IdEmpleado,Nombre,"
+        "ApellidoPaterno,Puesto,"
+        "CentroTrabajo "
+        "FROM Empleado";
+
+    SQLRETURN resultado;
+
+    resultado = SQLExecDirect(
+                    hStmt,
+                    consulta,
+                    SQL_NTS);
+
+    if(resultado==SQL_SUCCESS ||
+       resultado==SQL_SUCCESS_WITH_INFO)
+    {
+        SQLINTEGER id;
+
+        char nombre[60];
+        char apellido[60];
+        char puesto[60];
+        char centro[60];
+
+        cout<<"\n";
+        cout<<"========================================================\n";
+        cout<<"              REPORTE DE EMPLEADOS\n";
+        cout<<"========================================================\n\n";
+
+        cout<<"ID\tNOMBRE\t\tAPELLIDO\tPUESTO\n";
+
+        cout<<"--------------------------------------------------------\n";
+
+        while(SQLFetch(hStmt)==SQL_SUCCESS)
+        {
+            SQLGetData(hStmt,1,SQL_C_LONG,&id,0,NULL);
+
+            SQLGetData(hStmt,2,SQL_C_CHAR,
+                       nombre,sizeof(nombre),NULL);
+
+            SQLGetData(hStmt,3,SQL_C_CHAR,
+                       apellido,sizeof(apellido),NULL);
+
+            SQLGetData(hStmt,4,SQL_C_CHAR,
+                       puesto,sizeof(puesto),NULL);
+
+            SQLGetData(hStmt,5,SQL_C_CHAR,
+                       centro,sizeof(centro),NULL);
+
+            cout<<id<<"\t"
+                <<nombre<<"\t\t"
+                <<apellido<<"\t\t"
+                <<puesto<<endl;
+        }
+    }
+
+    SQLFreeHandle(SQL_HANDLE_STMT,hStmt);
+}
